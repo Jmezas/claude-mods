@@ -8,20 +8,26 @@
     "simpleModel": {
       "type": "string",
       "title": "Simple model",
-      "description": "Model for simple prompts only (greetings, acknowledgements, recalling earlier text).",
+      "description": "Model that reads and explores: project exploration, explanations, questions.",
       "default": "haiku"
     },
     "mediumModel": {
       "type": "string",
       "title": "Medium model",
-      "description": "Model for medium prompts (one-file changes, small functions, clear debugging).",
+      "description": "Model that writes code.",
       "default": "sonnet"
     },
     "complexModel": {
       "type": "string",
       "title": "Complex model",
-      "description": "Model for complex prompts. Empty keeps the session's own model.",
-      "default": ""
+      "description": "Model that thinks and solves hard problems.",
+      "default": "opus"
+    },
+    "extremeModel": {
+      "type": "string",
+      "title": "Extreme model",
+      "description": "Model for problems too hard for the complex model.",
+      "default": "fable"
     },
     "classifierModel": {
       "type": "string",

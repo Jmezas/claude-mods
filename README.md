@@ -8,7 +8,7 @@ Regla de todo el conjunto: Claude no hace commit, push, tag ni ningún otro camb
 
 | Plugin | Qué hace |
 | --- | --- |
-| `model-router` | Clasifica cada prompt como simple, medium o complex con un modelo pequeño y envía el turno a Haiku (esfuerzo bajo), Sonnet (esfuerzo medio) o al modelo de la sesión. Sondea los modelos configurados al iniciar la sesión y nunca enruta a uno que no responde. `/router` muestra el estado; `/router off`, `/router simple|medium|complex`, `/router auto` y `/router probe` lo controlan. |
+| `model-router` | Clasifica cada prompt como simple, medium, complex o extreme con un modelo pequeño y envía el turno a Haiku (lee y explora), Sonnet (escribe código, esfuerzo medio), Opus (piensa y resuelve lo difícil) o Fable (lo demasiado complicado). Sondea los modelos configurados al iniciar la sesión y nunca enruta a uno que responde con error. `/router` muestra el estado; `/router off`, `/router simple|medium|complex|extreme`, `/router auto` y `/router probe` lo controlan. |
 | `task-timer` | Cronómetro de turnos y tareas con nombre. Tiempo transcurrido y número de herramientas en vivo encima del prompt, panel `/timer` con duración, herramientas, modelo y tokens por turno, y `/timer start <nombre>` / `/timer stop` para tareas que abarcan varios turnos. |
 | `thermos` | Espejo del [plugin Thermos de Cursor](https://github.com/cursor/plugins/tree/main/thermos) (MIT) adaptado a Claude Code: `/thermos`, `/thermo-nuclear-review`, `/thermo-nuclear-code-quality-review` y sus dos subagentes de revisión, con `disable-model-invocation` quitado para que las skills se activen solas. |
 | `reverse-engineer-anything` | La skill `reverse-engineer-anything` empaquetada como plugin. Requiere configurar aparte el servidor MCP de REA. |

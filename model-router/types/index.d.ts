@@ -1,4 +1,4 @@
-export type Tier = 'simple' | 'medium' | 'complex'
+export type Tier = 'simple' | 'medium' | 'complex' | 'extreme'
 
 export type Decision = {
   tier: Tier
