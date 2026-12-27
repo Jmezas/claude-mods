@@ -1,5 +1,7 @@
 export type Tier = 'simple' | 'medium' | 'complex' | 'extreme'
 
+export type Usage = { context?: number; fiveHour?: number; sevenDay?: number }
+
 export type Decision = {
   tier: Tier
   model: string
@@ -10,6 +12,6 @@ export type Decision = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'model-router': { last: Decision | null; log: (Decision & { prompt: string })[] }
+    'model-router': { last: Decision | null; log: (Decision & { prompt: string })[]; usage: Usage | null }
   }
 }
