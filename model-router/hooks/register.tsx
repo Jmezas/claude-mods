@@ -1,11 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Decision, Tier, Usage } from '../types'
+import type { Decision, Tier } from '../types'
 
 const TIERS = ['simple', 'medium', 'complex', 'extreme'] as const
 const last = atom({ plugin: 'model-router', key: 'last' } as const, null)
-const usage = atom({ plugin: 'model-router', key: 'usage' } as const, null)
 const log = atom({ plugin: 'model-router', key: 'log' } as const, [] as Entry[])
 
 // `turn.step` takes a full model id, not an alias: aliases are resolved here.
@@ -152,15 +151,18 @@ const bar = (percent: number) => {
   return `${'█'.repeat(filled)}${'░'.repeat(10 - filled)} ${Math.round(percent)}%`
 }
 
-const readUsage = async ($: EngineInterface): Promise<Usage> => {
+const usageBars = async ($: EngineInterface): Promise<string[]> => {
   const { context, rateLimits } = await $.session.usage()
   const limit = (kind: string) => rateLimits.find(r => r.kind === kind)?.percentUsed
+  const entries = [
+    ['context', context.percent],
+    ['5h', limit('five_hour')],
+    ['7d', limit('seven_day')],
+  ] as const
 
-  return {
-    context: context.percent,
-    fiveHour: limit('five_hour'),
-    sevenDay: limit('seven_day'),
-  }
+  return entries.flatMap(([label, percent]) =>
+    percent === undefined ? [] : [`${label} ${bar(percent)}`],
+  )
 }
 
 export const register: Register = (on, options) => {
@@ -178,6 +180,7 @@ export const register: Register = (on, options) => {
   let previous: Tier = 'complex'
   let pending: Choice | null = null
   let pendingText = ''
+  let route = ''
   let before = ''
   const byTurn = new Map<string, Choice>()
 
@@ -358,9 +361,8 @@ export const register: Register = (on, options) => {
         await update($, last, () => decision)
         const entry: Entry = { ...decision, prompt: choice.prompt ?? '' }
         await update($, log, prev => [entry, ...prev].slice(0, 20))
-        $.ui.status(
-          `router: ${tier} -> ${short(model)}${effort !== undefined ? ` (${effort})` : ''}`,
-        )
+        route = `router: ${tier} -> ${short(model)}${effort !== undefined ? ` (${effort})` : ''}`
+        $.ui.status(route)
       }
 
       const result = yield* next({ ...e, model, effort })
@@ -378,30 +380,10 @@ export const register: Register = (on, options) => {
     }
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const current = await read($, usage)
-    if (e.props.hasSurvey || current === null) return next(e)
-
-    const { Box, Text } = $.ui.resolve(e)
-    const parts = [
-      current.context !== undefined ? `context ${bar(current.context)}` : undefined,
-      current.fiveHour !== undefined ? `5h ${bar(current.fiveHour)}` : undefined,
-      current.sevenDay !== undefined ? `7d ${bar(current.sevenDay)}` : undefined,
-    ].filter(Boolean)
-    if (parts.length === 0) return next(e)
-
-    return (
-      <Box>
-        <Text dimColor>{parts.join('   ')}</Text>
-      </Box>
-    )
-  })
-
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
       byTurn.delete(e.turnId)
-      const fresh = await readUsage($)
-      await update($, usage, () => fresh)
+      if (isOn) $.ui.status([route, ...(await usageBars($))].filter(Boolean).join(' · '))
     }
 
     return next(e)
