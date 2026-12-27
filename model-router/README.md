@@ -4,6 +4,8 @@ Envía cada turno al modelo adecuado según la dificultad de la tarea, para que 
 
 Antes de cada prompt, un modelo pequeño de clasificación (Haiku por defecto) lo etiqueta como `simple`, `medium`, `complex` o `extreme`, o como `same` para mantener el nivel anterior en una continuación corta. Las peticiones del turno se envían después al modelo configurado para ese nivel: Haiku lee y explora el proyecto (`simple`), Sonnet con esfuerzo medio escribe código (`medium`), Opus piensa y resuelve lo difícil (`complex`), y Fable recibe lo que es demasiado complicado para Opus (`extreme`). Los subagentes nunca se reenrutan.
 
+Cada prompt enrutado a Haiku o Sonnet lleva adjuntas, sin que el usuario las vea, unas reglas de exactitud: no inventar archivos, funciones, APIs ni resultados, verificar con herramientas antes de afirmar, decir que no sabe cuando no puede verificar y hacer preguntas concretas al usuario cuando falta información, en lugar de adivinar.
+
 ## Instalación
 
 En el prompt de una sesión de terminal:
